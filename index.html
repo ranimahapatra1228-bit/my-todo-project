@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BCA Project: Smart To-Do</title>
+    <style>
+        /* This is the CSS that makes it look good */
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 400px;
+        }
+        h1 { color: #333; text-align: center; }
+        .input-group { display: flex; gap: 10px; margin-bottom: 20px; }
+        input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            outline: none;
+        }
+        input:focus { border-color: #667eea; }
+        button#add-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        ul { list-style: none; padding: 0; }
+        li {
+            background: #f8f9fa;
+            margin-bottom: 10px;
+            padding: 12px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.3s;
+        }
+        li:hover { transform: translateX(5px); }
+        .del-btn {
+            background: #ff4d4d;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>My Tasks</h1>
+    <div class="input-group">
+        <input id="taskInput" placeholder="What needs to be done?">
+        <button id="add-btn" onclick="addTask()">Add</button>
+    </div>
+    <ul id="list"></ul>
+</div>
+
+<script>
+    const API = "http://localhost:3000";
+
+    async function addTask() {
+        const input = document.getElementById("taskInput");
+        const task = input.value;
+        if(!task) return;
+
+        await fetch(API + "/add", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ task })
+        });
+        input.value = "";
+        getTasks();
+    }
+
+    async function getTasks() {
+        const res = await fetch(API + "/tasks");
+        const data = await res.json();
+        const list = document.getElementById("list");
+        list.innerHTML = "";
+
+        data.forEach((t, i) => {
+            list.innerHTML += `
+                <li>
+                    ${t} 
+                    <button class="del-btn" onclick="deleteTask(${i})">Delete</button>
+                </li>`;
+        });
+    }
+
+    async function deleteTask(i) {
+        await fetch(API + "/delete/" + i, { method: "DELETE" });
+        getTasks();
+    }
+
+    getTasks();
+</script>
+
+</body>
+</html>
